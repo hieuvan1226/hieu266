@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản trị | Happy Kitchen</title>
+ <link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body>
+  <main id="loginView" class="login-page">
+    <form class="login-box" onsubmit="loginAdmin(event)">
+      <div class="login-logo">HK</div>
+      <h1>Đăng nhập quản trị</h1>
+      <p>Hệ thống quản lý cửa hàng Happy Kitchen</p>
+
+      <input id="adminUser" type="text" placeholder="Tài khoản" required />
+      <input id="adminPass" type="password" placeholder="Mật khẩu" required />
+
+      <button type="submit">Đăng nhập</button>
+    </form>
+  </main>
+
+  <section id="adminView" class="admin-layout hidden">
+    <aside class="sidebar">
+      <div class="brand-box">
+        <div class="brand-logo">HK</div>
+        <div>
+          <h2>Happy Kitchen</h2>
+          <p>Quản trị hệ thống</p>
+        </div>
+      </div>
+
+      <button class="menu-btn active" onclick="showAdminPage('dashboard', this)">Tổng quan</button>
+      <button class="menu-btn" onclick="showAdminPage('products', this)">Sản phẩm</button>
+      <button class="menu-btn" onclick="showAdminPage('categories', this)">Danh mục</button>
+      <button class="menu-btn" onclick="showAdminPage('news', this)">Tin tức</button>
+      <button class="menu-btn" onclick="showAdminPage('orders', this)">Đơn hàng</button>
+      <button class="menu-btn" onclick="showAdminPage('contacts', this)">Liên hệ</button>
+      <button class="menu-btn" onclick="showAdminPage('settings', this)">Cài đặt</button>
+
+      <a class="view-site" href="index.html">Xem website</a>
+      <button class="logout-btn" onclick="logoutAdmin()">Đăng xuất</button>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">Tổng quan</h1>
+          <p id="pageDesc">Theo dõi hoạt động cửa hàng.</p>
+        </div>
+        <div class="admin-info">
+          <span>Xin chào, Admin</span>
+        </div>
+      </header>
+
+      <section id="dashboardPage" class="admin-page active">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <h3 id="statProducts">0</h3>
+            <p>Sản phẩm</p>
+          </div>
+          <div class="stat-card">
+            <h3 id="statNews">0</h3>
+            <p>Tin tức</p>
+          </div>
+          <div class="stat-card">
+            <h3 id="statOrders">0</h3>
+            <p>Đơn hàng</p>
+          </div>
+          <div class="stat-card">
+            <h3 id="statRevenue">0 ₫</h3>
+            <p>Doanh thu</p>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="panel">
+            <h2>Sản phẩm mới thêm</h2>
+            <div id="recentProducts" class="recent-list"></div>
+          </div>
+          <div class="panel">
+            <h2>Đơn hàng gần đây</h2>
+            <div id="recentOrders" class="recent-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="productsPage" class="admin-page">
+        <div class="toolbar">
+          <input id="productSearch" type="text" placeholder="Tìm sản phẩm..." oninput="renderProducts()" />
+          <select id="productCategoryFilter" onchange="renderProducts()">
+            <option value="all">Tất cả danh mục</option>
+            <option value="bep-dien-tu">Bếp điện từ</option>
+            <option value="may-hut-mui">Máy hút mùi</option>
+            <option value="may-rua-bat">Máy rửa bát</option>
+            <option value="chau-voi">Chậu - vòi</option>
+            <option value="may-loc-nuoc">Máy lọc nước</option>
+            <option value="bo-noi">Bộ nồi</option>
+          </select>
+          <select id="productSort" onchange="renderProducts()">
+            <option value="newest">Mới nhất</option>
+            <option value="priceAsc">Giá tăng dần</option>
+            <option value="priceDesc">Giá giảm dần</option>
+            <option value="nameAsc">Tên A-Z</option>
+          </select>
+          <button onclick="openProductForm()">+ Thêm sản phẩm</button>
+        </div>
+
+        <div class="table-box">
+          <table>
+            <thead>
+              <tr>
+                <th>Ảnh</th>
+                <th>Tên sản phẩm</th>
+                <th>Danh mục</th>
+                <th>Thương hiệu</th>
+                <th>Giá bán</th>
+                <th>Tồn kho</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="productTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="categoriesPage" class="admin-page">
+        <div class="panel">
+          <h2>Danh mục sản phẩm</h2>
+          <div id="categoryList" class="category-admin-list"></div>
+        </div>
+      </section>
+
+      <section id="newsPage" class="admin-page">
+        <div class="toolbar">
+          <input id="newsSearch" type="text" placeholder="Tìm tin tức..." oninput="renderNews()" />
+          <select id="newsCategoryFilter" onchange="renderNews()">
+            <option value="all">Tất cả danh mục</option>
+          </select>
+          <button onclick="openNewsForm()">+ Thêm tin tức</button>
+        </div>
+
+        <div class="table-box">
+          <table>
+            <thead>
+              <tr>
+                <th>Tiêu đề</th>
+                <th>Danh mục</th>
+                <th>Ngày</th>
+                <th>Mô tả</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="newsTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="ordersPage" class="admin-page">
+        <div class="toolbar">
+          <input id="orderSearch" type="text" placeholder="Tìm đơn theo mã/SĐT..." oninput="renderOrders()" />
+          <select id="orderStatusFilter" onchange="renderOrders()">
+            <option value="all">Tất cả trạng thái</option>
+            <option value="Đang xử lý">Đang xử lý</option>
+            <option value="Đã xác nhận">Đã xác nhận</option>
+            <option value="Đang giao">Đang giao</option>
+            <option value="Hoàn tất">Hoàn tất</option>
+            <option value="Đã hủy">Đã hủy</option>
+          </select>
+          <button onclick="createSampleOrder()">+ Tạo đơn hàng</button>
+          <button class="secondary" onclick="clearOrders()">Xóa tất cả</button>
+        </div>
+
+        <div class="table-box">
+          <table>
+            <thead>
+              <tr>
+                <th>Mã đơn</th>
+                <th>Khách hàng</th>
+                <th>SĐT</th>
+                <th>Tổng tiền</th>
+                <th>Trạng thái</th>
+                <th>Ngày tạo</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="orderTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="contactsPage" class="admin-page">
+        <div class="toolbar">
+          <input id="contactSearch" type="text" placeholder="Tìm liên hệ..." oninput="renderContacts()" />
+          <button onclick="createSampleContact()">+ Thêm liên hệ</button>
+          <button class="secondary" onclick="clearContacts()">Xóa tất cả</button>
+        </div>
+
+        <div class="table-box">
+          <table>
+            <thead>
+              <tr>
+                <th>Họ tên</th>
+                <th>Email</th>
+                <th>SĐT</th>
+                <th>Nội dung</th>
+                <th>Trạng thái</th>
+                <th>Ngày gửi</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="contactTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="settingsPage" class="admin-page">
+        <form class="settings-form" onsubmit="saveSettings(event)">
+          <h2>Cài đặt cửa hàng</h2>
+
+          <label>Tên cửa hàng</label>
+          <input id="storeName" type="text" />
+
+          <label>Hotline</label>
+          <input id="storePhone" type="text" />
+
+          <label>Email</label>
+          <input id="storeEmail" type="email" />
+
+          <label>Địa chỉ</label>
+          <textarea id="storeAddress" rows="3"></textarea>
+
+          <button type="submit">Lưu cài đặt</button>
+        </form>
+      </section>
+    </main>
+  </section>
+
+  <div id="productModal" class="modal hidden">
+    <form class="modal-box" onsubmit="saveProduct(event)">
+      <div class="modal-head">
+        <h2 id="productModalTitle">Thêm sản phẩm</h2>
+        <button type="button" onclick="closeProductForm()">×</button>
+      </div>
+
+      <input type="hidden" id="productEditId" />
+
+      <label>Tên sản phẩm</label>
+      <input id="productName" type="text" required />
+
+      <div class="form-grid">
+        <div>
+          <label>Danh mục</label>
+          <select id="productCategory" required>
+            <option value="bep-dien-tu">Bếp điện từ</option>
+            <option value="may-hut-mui">Máy hút mùi</option>
+            <option value="may-rua-bat">Máy rửa bát</option>
+            <option value="chau-voi">Chậu - vòi</option>
+            <option value="may-loc-nuoc">Máy lọc nước</option>
+            <option value="bo-noi">Bộ nồi</option>
+          </select>
+        </div>
+        <div>
+          <label>Thương hiệu</label>
+          <input id="productBrand" type="text" required />
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label>Xuất xứ</label>
+          <input id="productOrigin" type="text" required />
+        </div>
+        <div>
+          <label>Tồn kho</label>
+          <input id="productStock" type="number" value="10" required />
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label>Giá cũ</label>
+          <input id="productOldPrice" type="number" required />
+        </div>
+        <div>
+          <label>Giá bán</label>
+          <input id="productPrice" type="number" required />
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label>Giảm giá (%)</label>
+          <input id="productSale" type="number" value="0" required />
+        </div>
+        <div>
+          <label>Trạng thái</label>
+          <select id="productStatus">
+            <option value="Còn hàng">Còn hàng</option>
+            <option value="Sắp hết hàng">Sắp hết hàng</option>
+            <option value="Hết hàng">Hết hàng</option>
+          </select>
+        </div>
+      </div>
+
+      <label>Link ảnh sản phẩm</label>
+      <input id="productImage" type="text" placeholder="../images/products/ten-anh.jpg hoặc https://..." oninput="syncProductImagePreview()" />
+
+      <label>Hoặc chọn ảnh trực tiếp từ máy</label>
+      <input id="productImageFile" type="file" accept="image/*" onchange="previewProductImage(event)" />
+      <p class="field-note">Khi chọn ảnh từ máy, hệ thống sẽ lưu ảnh dạng nhúng trực tiếp cho sản phẩm này.</p>
+      <div class="image-preview">
+        <img id="productPreview" src="" alt="Xem trước ảnh sản phẩm" />
+      </div>
+      <button type="button" class="remove-image-btn" onclick="removeProductImage()">Xóa ảnh đã chọn</button>
+
+      <label>Mô tả</label>
+      <textarea id="productDescription" rows="4" required></textarea>
+
+      <label>Tính năng nổi bật, mỗi dòng là một ý</label>
+      <textarea id="productFeatures" rows="4"></textarea>
+
+      <div class="modal-actions">
+        <button type="button" class="secondary" onclick="closeProductForm()">Hủy</button>
+        <button type="submit">Lưu sản phẩm</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="newsModal" class="modal hidden">
+    <form class="modal-box" onsubmit="saveNews(event)">
+      <div class="modal-head">
+        <h2 id="newsModalTitle">Thêm tin tức</h2>
+        <button type="button" onclick="closeNewsForm()">×</button>
+      </div>
+
+      <input type="hidden" id="newsEditId" />
+
+      <label>Tiêu đề</label>
+      <input id="newsTitle" type="text" required />
+
+      <label>Danh mục</label>
+      <input id="newsCategory" type="text" required />
+
+      <label>Ngày đăng</label>
+      <input id="newsDate" type="text" placeholder="27/05/2026" required />
+
+      <label>Mô tả ngắn</label>
+      <textarea id="newsExcerpt" rows="4" required></textarea>
+
+      <div class="modal-actions">
+        <button type="button" class="secondary" onclick="closeNewsForm()">Hủy</button>
+        <button type="submit">Lưu tin tức</button>
+      </div>
+    </form>
+  </div>
+<script src="../assets/js/products.js"></script>
+<script src="../assets/js/news.js"></script>
+<script src="../assets/js/admin-v2.js"></script>
+</body>
+</html>
